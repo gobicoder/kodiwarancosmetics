@@ -4,14 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Browse KODIWARAN natural skincare, haircare, serums and lip care." />
-  <meta name="theme-color" content="#003878" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#8DB9F0" />
   <title>Products | KODIWARAN Natural Home-Made Cosmetics</title>
   <link rel="icon" href="logo.jpg" />
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.KodiFx)document.documentElement.classList.add('no-fx')},3000);</script>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="animations.css" />
+  <link rel="stylesheet" href="style.css?v=20261202" />
+  <link rel="stylesheet" href="animations.css?v=20261202" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -36,6 +37,7 @@
     <nav class="nav-links" id="navLinks" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="products.html" class="active" aria-current="page">Products</a>
+      <a href="soaps.html">Soaps</a>
       <a href="about.html">About Us</a>
     </nav>
     <div class="nav-actions">
@@ -56,6 +58,7 @@
       <p>Browse our natural skincare, haircare, serums, and lip essentials.</p>
       <div class="filter-bar" id="filterBar" role="group" aria-label="Filter products by category">
         <button type="button" class="filter-btn active" data-category="All" aria-pressed="true">All Products</button>
+        <button type="button" class="filter-btn" data-category="Cold-Process Soap" aria-pressed="false">Cold-Process Soap</button>
         <button type="button" class="filter-btn" data-category="Skincare" aria-pressed="false">Skincare</button>
         <button type="button" class="filter-btn" data-category="Haircare" aria-pressed="false">Haircare</button>
         <button type="button" class="filter-btn" data-category="Serums" aria-pressed="false">Serums</button>
@@ -88,7 +91,7 @@
     <p>© 2026 <strong>KODIWARAN</strong> — <em>Made with Love &amp; Nature</em>. All rights reserved.</p>
   </footer>
 
-  <script src="script.js" defer></script>
-  <script src="animations.js" defer></script>
+  <script src="script.js?v=20261202" defer></script>
+  <script src="animations.js?v=20261202" defer></script>
 </body>
 </html>
