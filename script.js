@@ -17,7 +17,7 @@
   ];
   // Per-soap overrides: price, img (file path), href (detail page), note
   const SOAP_OVERRIDES = {
-    'Almond Milk Soap': { id: '101', img: 'https://images.unsplash.com/photo-1607006307137-b765446059d6?auto=format&fit=crop&w=700&q=80', href: 'products/almond-milk-soap.html' }
+    'Almond Milk Soap': { id: '101', img: 'https://images.unsplash.com/photo-1607006307137-b765446059d6?auto=format&fit=crop&w=700&q=80', href: 'Cold Process Soap/almond-milk-soap.html' }
   };
   const FEATURED = ['Almond Milk Soap', 'Coconut Milk Soap', 'Honey Soap', 'Rose Soap'];   // shown on the homepage
 
