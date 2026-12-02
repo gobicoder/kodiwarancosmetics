@@ -213,3 +213,7 @@ body.lock .cart-bar{opacity:0;visibility:hidden}
 @media (min-width:1600px){:root{--maxw:1360px}}
 @media (min-width:2200px){html{font-size:112.5%}}
 @media (max-height:480px) and (orientation:landscape){.top-strip{display:none}.hero{padding-block:1.5rem}.page-banner{padding-top:1.5rem}}
+
+/* Soap pages without a photo */
+.poster-placeholder{aspect-ratio:4/3;display:grid;place-items:center;background:var(--ice);color:var(--bright);font-size:clamp(4rem,14vw,7rem)}
+@media (min-width:768px){.poster-placeholder{aspect-ratio:16/7}}
