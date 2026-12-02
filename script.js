@@ -17,12 +17,15 @@
   ];
   // Per-soap overrides: price, img (file path), href (detail page), note
   const SOAP_OVERRIDES = {
-    ' Milk Soap': { id: '101', img: 'https://images.unsplash.com/photo-1607006307137-b765446059d6?auto=format&fit=crop&w=700&q=80', href: 'Cold Process Soap/almond-soap.html' }
+    'Almond Milk Soap': { id: '101', img: 'https://images.unsplash.com/photo-1607006307137-b765446059d6?auto=format&fit=crop&w=700&q=80', href: 'Cold%20Process%20Soap/almond-soap.html' }
   };
   const FEATURED = ['Almond Milk Soap', 'Coconut Milk Soap', 'Honey Soap', 'Rose Soap'];   // shown on the homepage
 
+  const SOAP_FOLDER = 'Cold%20Process%20Soap/';   // folder that holds the soap pages
+  const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
   const SOAPS = SOAP_NAMES.map((name) => Object.assign({
-    id: 'soap-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    id: 'soap-' + slugify(name), href: SOAP_FOLDER + slugify(name) + '.html',
     cat: 'Cold-Process Soap', name, price: SOAP_PRICE, note: 'Handcrafted • 100g',
     img: '', icon: 'fa-soap', featured: FEATURED.includes(name)
   }, SOAP_OVERRIDES[name]));
@@ -36,7 +39,15 @@
     { id: 'p5', cat: 'Serums',   name: 'Vitamin C Serum',  price: 449, note: 'Amla & orange peel', img: '' },
     { id: 'p6', cat: 'Haircare', name: 'Herbal Hair Mask', price: 399, note: 'Hibiscus & fenugreek', img: '' }
   ];
-  const PRODUCTS = SOAPS.concat(OTHERS);
+
+  const PRODUCTS = OTHERS;                    // products page grid (soaps have their own page)
+  const ALL = SOAPS.concat(OTHERS);           // everything that can go in the bag
+  const SOAP_IMG = SOAP_OVERRIDES['Almond Milk Soap'].img;
+  // The one "Cold-Process Soap" card shown on the products page and homepage
+  const COLLECTIONS = [{
+    cat: 'Cold-Process Soap', name: 'Cold-Process Soap Collection', img: SOAP_IMG, href: 'soaps.html',
+    note: `${SOAPS.length} handcrafted varieties, from Coconut Milk to Sandal. Slow-cured for 4–6 weeks.`
+  }];
 
   const $ = (s) => document.querySelector(s);
   const money = (n) => '₹' + Number(n).toLocaleString('en-IN');
@@ -59,6 +70,16 @@
   };
   if (!els.drawer || !els.open || !els.close || !els.overlay || !els.items || !els.total || !els.count || !els.checkout || !els.menuBtn || !els.nav) return;
 
+  /* Floating bag summary on long product lists (soaps / products pages) */
+  let cartBar = null;
+  if (els.soaps || els.all) {
+    cartBar = document.createElement('button');
+    cartBar.type = 'button'; cartBar.className = 'cart-bar';
+    cartBar.innerHTML = '<span class="info"></span><span class="go">View bag</span>';
+    cartBar.addEventListener('click', openCart);
+    document.body.append(cartBar);
+  }
+
   /* ---------- Products ---------- */
   const card = (p, i) => {
     const link = (inner, cls) => p.href ? `<a ${cls ? `class="${cls}" ` : ''}href="${esc(p.href)}">${inner}</a>` : inner;
@@ -80,19 +101,33 @@
       </article>`;
   };
 
+  const collectionCard = (c, i) => `
+      <article class="product-card collection-card reveal" style="--d:${(i % 6) * 90}ms">
+        <div class="product-media">
+          <a class="media-link" href="${esc(c.href)}" tabindex="-1" aria-hidden="true"><img src="${esc(c.img)}" alt="" width="700" height="700" loading="lazy" decoding="async" /></a>
+          <span class="count-badge"><i class="fa-solid fa-soap" aria-hidden="true"></i> ${SOAPS.length} varieties</span>
+        </div>
+        <div class="product-body">
+          <span class="tag">${esc(c.cat)}</span>
+          <h3><a class="card-link" href="${esc(c.href)}">${esc(c.name)}</a></h3>
+          <p class="product-note">${esc(c.note)}</p>
+          <span class="collect-cta">Explore collection <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </div>
+      </article>`;
+
   function renderProducts() {
-    if (els.grid) {
-      const feat = PRODUCTS.filter((p) => p.featured);
-      els.grid.innerHTML = (feat.length ? feat : PRODUCTS).slice(0, 4).map(card).join('');
-    }
+    if (els.grid) els.grid.innerHTML = COLLECTIONS.map(collectionCard).join('') + SOAPS.filter((s) => s.featured).map((p, i) => card(p, i + 1)).join('');
   }
 
   let filter = 'All';
   function renderAll() {
     if (!els.all) return;
-    const list = filter === 'All' ? PRODUCTS : PRODUCTS.filter((p) => p.cat === filter);
-    els.all.innerHTML = list.length ? list.map(card).join('') : '<p class="empty">No products in this category yet.</p>';
-    if (els.result) els.result.textContent = `${list.length} product${list.length === 1 ? '' : 's'} shown`;
+    const cols = COLLECTIONS.filter((c) => filter === 'All' || filter === c.cat);
+    const list = PRODUCTS.filter((p) => filter === 'All' || p.cat === filter);
+    const html = cols.map(collectionCard).join('') + list.map((p, i) => card(p, i + cols.length)).join('');
+    els.all.innerHTML = html || '<p class="empty">No products in this category yet.</p>';
+    const n = cols.length + list.length;
+    if (els.result) els.result.textContent = `${n} item${n === 1 ? '' : 's'} shown`;
     if (window.KodiFx) window.KodiFx.refresh();
   }
 
@@ -124,6 +159,10 @@
     els.total.textContent = money(total);
     els.count.textContent = qty;
     els.checkout.disabled = !ids.length;
+    if (cartBar) {
+      cartBar.firstChild.textContent = `${qty} item${qty === 1 ? '' : 's'} • ${money(total)}`;
+      cartBar.classList.toggle('show', qty > 0);
+    }
   }
 
   function change(id, delta) {
@@ -203,7 +242,7 @@
   /* ---------- Events ---------- */
   document.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
-    if (add) { const p = PRODUCTS.find((x) => x.id === add.dataset.add); if (p && addItem(p)) flash(add); return; }
+    if (add) { const p = ALL.find((x) => x.id === add.dataset.add); if (p && addItem(p)) flash(add); return; }
     const one = e.target.closest('[data-item-id]');   // detail pages: data-item-id / -name / -price
     if (one) { if (addItem({ id: one.dataset.itemId, name: one.dataset.itemName, price: one.dataset.itemPrice })) flash(one); return; }
     const act = e.target.closest('[data-act]');
@@ -256,6 +295,12 @@
   }, true);
 
   if (els.search) els.search.addEventListener('input', renderSoaps);
+
+  /* Detail pages: show the price from this file so it is changed in one place */
+  document.querySelectorAll('[data-price-for]').forEach((el) => {
+    const p = PRODUCTS.find((x) => x.id === el.dataset.priceFor);
+    if (p) el.textContent = money(p.price);
+  });
 
   renderProducts();
   renderAll();
